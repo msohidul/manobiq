@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ManoBiQ — Human Meets Quantum</title>
+<meta name="description" content="ManoBiQ builds non-invasive medical diagnostics, designs photonic structures through inverse design, and teaches quantum computing to the next generation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C1826;          /* near-black blue ink */
+    --void:#0B2A4A;         /* deep crystal navy (logo dark facets) */
+    --paper:#F4F8FC;        /* cool clean paper */
+    --paper-2:#E7F1F9;
+    --skin:#5BB3E6;         /* droplet sky blue (logo outline) */
+    --skin-deep:#2E86C8;    /* mid blue */
+    --q:#7FD0F2;            /* light crystal blue */
+    --q-deep:#1E6FA8;       /* deep accent blue */
+    --violet:#4A78C4;       /* secondary blue (was violet) */
+    --muted:#5E7184;
+    --line:rgba(12,24,38,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Space Grotesk",sans-serif;
+    background:var(--paper);color:var(--ink);
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  h1,h2,h3,.disp{font-family:"Fraunces",serif;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  a{color:inherit;text-decoration:none}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--q-deep)}
+
+  /* ---------- NAV ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(10px);background:rgba(246,241,231,.72);
+    border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+  nav.scrolled{border-color:var(--line);background:rgba(246,241,231,.9)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:"Fraunces",serif;
+    font-weight:600;font-size:21px;letter-spacing:-.02em}
+  .brand .qmark{width:30px;height:38px;flex:none}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{font-size:14.5px;color:#2A2F3A;position:relative;transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:2px;
+    background:var(--q);transition:width .25s}
+  .nav-links a:hover::after{width:100%}
+  .nav-cta{background:var(--q-deep)!important;color:#fff!important;padding:10px 20px;border-radius:100px;
+    font-size:14px;font-weight:600;transition:transform .2s,background .2s;box-shadow:0 4px 14px rgba(30,111,168,.3)}
+  .nav-cta:hover{transform:translateY(-1px);background:var(--ink)!important}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:0}
+  .burger span{width:24px;height:2px;background:var(--ink);transition:.3s}
+
+  /* ---------- HERO ---------- */
+  header{position:relative;padding:160px 0 90px;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
+  .hero h1{font-size:clamp(40px,6.4vw,82px);font-weight:600}
+  .hero h1 .human{color:var(--skin-deep);font-style:italic}
+  .hero h1 .quantum{color:var(--q-deep)}
+  .hero .slogan{font-family:"Fraunces",serif;font-style:italic;font-size:clamp(18px,2vw,24px);color:var(--q-deep);margin-top:14px;font-weight:500}
+  .hero p.lede{font-size:clamp(17px,1.5vw,20px);color:#3A4150;margin:26px 0 32px;max-width:33em}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:100px;
+    font-size:15px;font-weight:500;transition:transform .2s,box-shadow .2s;cursor:pointer;border:0}
+  .btn-primary{background:var(--ink);color:var(--paper)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(11,14,20,.25)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
+
+  /* hero visual: bloch-ish orb meeting a pulse line */
+  .hero-vis{position:relative;height:360px;display:flex;align-items:center;justify-content:center}
+  .orb{position:relative;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#123a5e,#0A1A2F 70%);
+    box-shadow:0 30px 80px rgba(10,26,47,.4),inset 0 0 60px rgba(55,224,200,.15)}
+  .orb::before,.orb::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1px solid rgba(55,224,200,.35)}
+  .orb::before{transform:rotateX(72deg)}
+  .orb::after{transform:rotateY(72deg)}
+  .orbit{position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(124,111,240,.4);
+    animation:spin 18s linear infinite}
+  .orbit .dot{position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;
+    background:var(--q);box-shadow:0 0 18px var(--q)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .state{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--q);
+    text-shadow:0 0 12px rgba(55,224,200,.6)}
+  .state.k0{top:14%;left:50%;transform:translateX(-50%)}
+  .state.k1{bottom:14%;left:50%;transform:translateX(-50%)}
+  .pulse-line{position:absolute;bottom:-4px;left:-30px;right:-30px;height:2px;
+    background:linear-gradient(90deg,transparent,var(--skin),transparent)}
+
+  /* floating tiny grid of holes (PCF nod), behind hero */
+  .holes{position:absolute;top:90px;right:-40px;width:300px;height:300px;opacity:.16;z-index:-1}
+
+  /* ---------- MARQUEE STRIP ---------- */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:18px 0;margin-top:60px;overflow:hidden;white-space:nowrap}
+  .strip .run{display:inline-block;animation:slide 26s linear infinite;font-family:"IBM Plex Mono",monospace;
+    font-size:13.5px;letter-spacing:.06em;color:#46506180}
+  .strip .run span{margin:0 28px}
+  .strip .run b{color:var(--q-deep);font-weight:500}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:96px 0;position:relative}
+  .sec-head{max-width:40em;margin-bottom:54px}
+  .sec-head h2{font-size:clamp(30px,4vw,46px);margin:14px 0 16px}
+  .sec-head p{font-size:17px;color:#3A4150}
+
+  /* ---------- LABS ---------- */
+  .labs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .lab{position:relative;border:1px solid var(--line);border-radius:20px;padding:30px 26px 28px;
+    background:linear-gradient(180deg,#ffffff,#EAF3FB);transition:transform .3s,box-shadow .3s,border-color .3s;
+    overflow:hidden}
+  .lab:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(11,14,20,.12);border-color:transparent}
+  .lab .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;padding:5px 11px;border-radius:100px;display:inline-block;margin-bottom:18px}
+  .lab.bio .tag{background:rgba(201,102,60,.12);color:var(--skin-deep)}
+  .lab.qx .tag{background:rgba(14,156,138,.13);color:var(--q-deep)}
+  .lab.edu .tag{background:rgba(124,111,240,.13);color:var(--violet)}
+  .lab h3{font-size:25px;margin-bottom:6px}
+  .lab .role{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  .lab p{font-size:14.5px;color:#3D4452;margin-bottom:18px}
+  .lab ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:22px}
+  .lab li{font-size:13.5px;color:#2F3543;padding-left:20px;position:relative}
+  .lab li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:2px}
+  .lab.bio li::before{background:var(--skin)}
+  .lab.qx li::before{background:var(--q)}
+  .lab.edu li::before{background:var(--violet)}
+  .lab .more{font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+  .lab.bio .more{color:var(--skin-deep)}
+  .lab.qx .more{color:var(--q-deep)}
+  .lab.edu .more{color:var(--violet)}
+  .lab .pri{position:absolute;top:24px;right:24px;font-family:"IBM Plex Mono",monospace;
+    font-size:11px;color:var(--muted);opacity:.6}
+
+  /* ---------- ENGINE (dark) ---------- */
+  .engine{background:var(--void);color:var(--paper);border-radius:0;margin:0;
+    position:relative;overflow:hidden}
+  .engine .eyebrow{color:var(--q)}
+  .engine .sec-head h2{color:#fff}
+  .engine .sec-head p{color:#B9C4D4}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+  .step{border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:24px 20px;
+    background:rgba(255,255,255,.03);transition:background .3s,transform .3s}
+  .step:hover{background:rgba(55,224,200,.06);transform:translateY(-4px)}
+  .step .n{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--q);margin-bottom:14px}
+  .step h4{font-family:"Fraunces",serif;font-size:19px;margin-bottom:8px;color:#fff}
+  .step p{font-size:13.5px;color:#AFBACB}
+  .proof{margin-top:30px;border:1px solid rgba(55,224,200,.3);border-radius:16px;
+    padding:22px 24px;background:rgba(55,224,200,.05);display:flex;gap:18px;align-items:flex-start}
+  .proof .mono{font-size:13px;color:var(--q);flex:none}
+  .proof p{font-size:14.5px;color:#CDD7E5}
+
+  /* ---------- SPECS ---------- */
+  .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .spec{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#ffffff}
+  .spec .top{padding:22px 24px;border-bottom:1px solid var(--line)}
+  .spec.bio .top{background:rgba(201,102,60,.06)}
+  .spec.qx .top{background:rgba(14,156,138,.06)}
+  .spec h3{font-size:21px;margin-bottom:4px}
+  .spec .top .role{font-size:13px;color:var(--muted)}
+  .spec table{width:100%;border-collapse:collapse}
+  .spec td{padding:13px 24px;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .spec tr:last-child td{border-bottom:0}
+  .spec td:first-child{color:var(--muted);width:46%}
+  .spec td:last-child{font-family:"IBM Plex Mono",monospace;font-size:12.5px;text-align:right}
+
+  /* ---------- EDU MOTIVATE BANNER ---------- */
+  .quote{background:linear-gradient(120deg,#0A1A2F,#10243e);color:var(--paper);
+    border-radius:22px;padding:46px 44px;position:relative;overflow:hidden;margin-top:10px}
+  .quote .qt{font-family:"Fraunces",serif;font-style:italic;font-size:clamp(20px,2.6vw,30px);
+    line-height:1.3;max-width:24em;position:relative;z-index:2}
+  .quote .by{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--q);margin-top:18px}
+  .quote .ghost{position:absolute;right:-20px;bottom:-50px;font-family:"Fraunces",serif;
+    font-size:280px;color:rgba(55,224,200,.06);line-height:1;z-index:1}
+
+  /* ---------- NEWS ---------- */
+  .news-card{border:1px solid var(--line);border-radius:18px;padding:30px 32px;background:#ffffff;
+    display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+  .news-card .badge{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--q-deep);background:rgba(14,156,138,.1);
+    padding:6px 12px;border-radius:100px;flex:none}
+  .news-card h3{font-size:21px;margin-bottom:8px;max-width:30em}
+  .news-card p{font-size:14px;color:#3D4452;max-width:46em;margin-bottom:12px}
+  .news-card .meta{font-size:13px;color:var(--muted)}
+
+  /* ---------- CONTACT ---------- */
+  .contact{background:var(--ink);color:var(--paper)}
+  .contact .sec-head h2{color:#fff}
+  .contact .sec-head p{color:#AAB4C2}
+  .contact .eyebrow{color:var(--q)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:13px;color:#9AA6B6;font-family:"IBM Plex Mono",monospace;letter-spacing:.04em}
+  .field input,.field select,.field textarea{
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+    padding:13px 15px;color:#fff;font-family:"Space Grotesk",sans-serif;font-size:15px;transition:border-color .2s,background .2s}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--q);background:rgba(55,224,200,.06)}
+  .field textarea{resize:vertical;min-height:120px}
+  .field select option{background:#0B0E14}
+  .submit{background:var(--q);color:#06231f;font-weight:600;padding:15px 30px;border-radius:100px;
+    border:0;font-size:15.5px;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:"Space Grotesk",sans-serif}
+  .submit:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(55,224,200,.3)}
+  .form-note{font-size:12.5px;color:#7C8696;margin-top:14px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--void);color:#9FB0C4;padding:64px 0 36px}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:36px;margin-bottom:44px}
+  .foot-brand{display:flex;align-items:center;gap:11px;color:#fff;font-family:"Fraunces",serif;
+    font-size:22px;font-weight:600;margin-bottom:16px}
+  .foot-brand .qmark{width:30px;height:38px}
+  footer p{font-size:14px;max-width:32em;line-height:1.7}
+  footer h5{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:#6E7E92;margin-bottom:16px}
+  .foot-links{list-style:none;display:flex;flex-direction:column;gap:11px}
+  .foot-links a{font-size:14px;transition:color .2s}
+  .foot-links a:hover{color:var(--q)}
+  .foot-bot{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:#5C6B7E}
+
+  /* ---------- REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:920px){
+    .foot-grid{grid-template-columns:1fr 1fr!important}
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .hero-vis{height:300px;order:-1}
+    .labs{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .spec-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr;gap:30px}
+    .nav-links{position:fixed;inset:68px 0 auto 0;background:var(--paper);flex-direction:column;
+      gap:0;padding:10px 0;border-bottom:1px solid var(--line);transform:translateY(-120%);
+      transition:transform .35s;height:auto}
+    .nav-links.open{transform:none}
+    .nav-links a{padding:15px 24px;width:100%}
+    .nav-links .nav-cta{margin:10px 24px;text-align:center}
+    .burger{display:flex}
+  }
+  @media(max-width:560px){
+    .steps{grid-template-columns:1fr}
+    header{padding:130px 0 70px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGO MARK (inline SVG: a human head profile fused with an orbiting qubit) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mbq-logo" viewBox="0 0 120 150">
+<defs>
+<linearGradient id="mbqLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF4FB"/><stop offset="1" stop-color="#BFE0F4"/></linearGradient>
+<linearGradient id="mbqDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E6DA8"/><stop offset="1" stop-color="#0B2A4A"/></linearGradient>
+</defs>
+<path d="M60 6 C60 6 104 64 104 96 a44 44 0 1 1 -88 0 C16 64 60 6 60 6 Z" fill="none" stroke="#5BB3E6" stroke-width="7"/>
+<polygon points="60,40 33,72 30,104 60,118 60,40" fill="url(#mbqLight)"/>
+<polygon points="60,40 90,66 92,104 60,118 60,40" fill="url(#mbqDark)"/>
+<polygon points="30,104 60,118 48,128 33,118" fill="#9CCBEA"/>
+<polygon points="92,104 60,118 73,130 88,116" fill="#13396A"/>
+<g stroke="#5BB3E6" stroke-width="1.4" fill="none" opacity=".9">
+<path d="M60 40 L33 72 L30 104 L60 118 L92 104 L90 66 Z"/><path d="M60 40 L60 118"/>
+<path d="M33 72 L60 84 L90 66"/><path d="M30 104 L60 84 L92 104"/>
+<path d="M60 84 L48 100 L60 118 L73 100 Z"/><path d="M33 72 L48 100 M90 66 L73 100"/>
+</g>
+<g fill="#2E86C8">
+<circle cx="60" cy="40" r="3.2"/><circle cx="33" cy="72" r="3"/><circle cx="90" cy="66" r="3"/>
+<circle cx="60" cy="84" r="3"/><circle cx="30" cy="104" r="3"/><circle cx="92" cy="104" r="3"/>
+<circle cx="60" cy="118" r="3.2"/><circle cx="48" cy="100" r="2.6"/><circle cx="73" cy="100" r="2.6"/>
+</g>
+</symbol></svg>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand"><svg class="qmark"><use href="#mbq-logo"/></svg>ManoBi<span style="color:var(--q-deep)">Q</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#labs">Labs</a>
+      <a href="#engine">The Engine</a>
+      <a href="#specs">Specs</a>
+      <a href="#learn">QuantaLearn</a>
+      <a href="#news">News</a>
+      <a href="#contact" class="nav-cta">Get in touch</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero">
+        <span class="eyebrow reveal">Human + Quantum</span>
+        <h1 class="reveal" style="margin-top:18px">Where the <span class="human">human</span> meets the <span class="quantum">quantum</span>.</h1>
+        <p class="slogan reveal">Innovation with Intelligence</p>
+        <p class="lede reveal">ManoBiQ builds non-invasive medical diagnostics, designs photonic structures by reversing the simulation pipeline, and teaches quantum computing to a generation that has never been allowed to touch it.</p>
+        <div class="hero-ctas reveal">
+          <a href="#labs" class="btn btn-primary">Explore the labs →</a>
+          <a href="#learn" class="btn btn-ghost">Learn quantum with us</a>
+        </div>
+      </div>
+      <div class="hero-vis reveal" aria-hidden="true">
+        <div class="orb">
+          <span class="state k0">|0⟩</span>
+          <span class="state k1">|1⟩</span>
+          <div class="orbit"><span class="dot"></span></div>
+        </div>
+        <div class="pulse-line"></div>
+      </div>
+    </div>
+  </div>
+  <!-- floating PCF hole-lattice -->
+  <svg class="holes" viewBox="0 0 300 300" aria-hidden="true">
+    <g fill="#0A1A2F">
+      <!-- generated lattice -->
+      <script type="application/json" id="x"></script>
+    </g>
+  </svg>
+</header>
+
+<!-- MARQUEE -->
+<div class="strip" aria-hidden="true">
+  <div class="run">
+    <span><b>Inverse design</b> · target → geometry</span>
+    <span><b>Bio-impedance</b> · non-invasive sensing</span>
+    <span><b>Automatic differentiation</b> · exact gradients</span>
+    <span><b>Quantum literacy</b> · Bengali-first</span>
+    <span><b>NV-centre photonics</b> · 637 nm</span>
+    <span><b>Inverse design</b> · target → geometry</span>
+    <span><b>Bio-impedance</b> · non-invasive sensing</span>
+    <span><b>Automatic differentiation</b> · exact gradients</span>
+    <span><b>Quantum literacy</b> · Bengali-first</span>
+    <span><b>NV-centre photonics</b> · 637 nm</span>
+  </div>
+</div>
+
+<!-- LABS -->
+<section id="labs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Three divisions, one engine</span>
+      <h2>We turn physics into stable models — then optimize them.</h2>
+      <p>Whether the system is a bio-impedance sensor, a photonic crystal fibre, or a student's first quantum circuit, the same discipline runs underneath: physics-informed optimization.</p>
+    </div>
+    <div class="labs">
+
+      <div class="lab bio reveal">
+        <span class="pri">Priority 01</span>
+        <span class="tag">BioDev Lab</span>
+        <h3>Diagnostics that reach people</h3>
+        <p class="role">Biomedical Device Engineering</p>
+        <p>Our marquee project is a non-invasive Edge-AI dengue fluid-shift monitor that maps plasma leakage using bioelectrical impedance — catching danger before shock sets in.</p>
+        <ul>
+          <li>Cuts patient time, cost, and clinic visits in primary care</li>
+          <li>Clinical-grade analog front end (MAX30001)</li>
+          <li>On-device ML predicts plasma-shift anomalies early</li>
+        </ul>
+        <a href="#specs" class="more">See the architecture →</a>
+      </div>
+
+      <div class="lab qx reveal">
+        <span class="pri">Priority 02</span>
+        <span class="tag">QuantaMax Lab</span>
+        <h3>Design by working backward</h3>
+        <p class="role">Computational Photonic &amp; Quantum Design</p>
+        <p>We state the optical property we want, then let automatic differentiation find the photonic-crystal-fibre geometry that delivers it — inverse design, the way Calmarion-class engines work.</p>
+        <ul>
+          <li>Inverse design of PCF cross-sections</li>
+          <li>NV-centre photonic interfaces at 637 nm</li>
+          <li>Differentiable simulation, gradients through the physics</li>
+        </ul>
+        <a href="#engine" class="more">See the engine →</a>
+      </div>
+
+      <div class="lab edu reveal">
+        <span class="pri">Priority 03</span>
+        <span class="tag">QuantaLearn</span>
+        <h3>Quantum, for the next generation</h3>
+        <p class="role">Education · Outreach · Open Simulation</p>
+        <p>Most students in our region never run a real quantum circuit. QuantaLearn teaches the architecture, algorithms, and circuits — and works toward an affordable teaching demonstrator.</p>
+        <ul>
+          <li>Hands-on simulators on any laptop (Qiskit, PennyLane)</li>
+          <li>Bengali-first lectures and projects</li>
+          <li>Toward a room-temperature NV teaching demonstrator</li>
+        </ul>
+        <a href="#learn" class="more">Start learning →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ENGINE -->
+<section id="engine" class="engine">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">The shared engine</span>
+      <h2>Inverse design by automatic differentiation</h2>
+      <p>We treat a physical model like a differentiable program: define the performance you want, compute exact gradients through the physics, and optimize the design until it meets the target. One loop, every lab.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">01 · Model</div><h4>Parametrize</h4><p>Describe the physical system with adjustable design parameters.</p></div>
+      <div class="step reveal"><div class="n">02 · Target</div><h4>Define a loss</h4><p>Measure the distance from the performance you actually want.</p></div>
+      <div class="step reveal"><div class="n">03 · Differentiate</div><h4>Exact gradients</h4><p>Reverse-mode automatic differentiation — backpropagation through the physics.</p></div>
+      <div class="step reveal"><div class="n">04 · Optimize</div><h4>Update &amp; repeat</h4><p>Step the design downhill until it converges on the target.</p></div>
+    </div>
+    <div class="proof reveal">
+      <span class="mono">PROOF →</span>
+      <p>Our NV-PCF study recovers a single-mode fibre geometry that meets a target effective area, with the single-mode condition enforced directly in the objective — a guarantee a conventional forward parameter sweep cannot make.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section id="specs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Under the hood</span>
+      <h2>Technical architectures</h2>
+      <p>The engineering behind both the device and the design lab — concrete, not decorative.</p>
+    </div>
+    <div class="spec-grid">
+
+      <div class="spec bio reveal">
+        <div class="top"><h3>Dengue BIA Fluid-Shift Monitor</h3><span class="role">Non-invasive bio-impedance sensing</span></div>
+        <table>
+          <tr><td>Core AFE</td><td>ProtoCentral MAX30001</td></tr>
+          <tr><td>Microcontroller</td><td>ESP32 Feather V2</td></tr>
+          <tr><td>BIA sweep range</td><td>50–100 kHz</td></tr>
+          <tr><td>Power isolation</td><td>IEC 60601 LiPo</td></tr>
+          <tr><td>Edge intelligence</td><td>On-device ML, TBW ratios</td></tr>
+        </table>
+      </div>
+
+      <div class="spec qx reveal">
+        <div class="top"><h3>Inverse-Designed Photonic Fibre</h3><span class="role">Geometry optimized against optical targets</span></div>
+        <table>
+          <tr><td>Wavelength</td><td>637 nm (NV ZPL)</td></tr>
+          <tr><td>Design variables</td><td>d/Λ, pitch Λ, rings</td></tr>
+          <tr><td>Targets</td><td>A_eff, single-mode, biref.</td></tr>
+          <tr><td>Method</td><td>Reverse-mode autodiff (JAX)</td></tr>
+          <tr><td>Validation</td><td>Calibrated to FEM anchors</td></tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- QUANTALEARN -->
+<section id="learn">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" style="color:var(--violet)">QuantaLearn · the third priority</span>
+      <h2>You don't need a million-dollar lab to start.</h2>
+      <p>A generation will live in a quantum-enabled world, but the tools to learn it sit in a handful of wealthy countries. QuantaLearn turns quantum computing from an intimidating abstraction into something a college student can simulate, build, and understand — in their own language.</p>
+    </div>
+
+    <div class="labs" style="grid-template-columns:repeat(2,1fr)">
+      <div class="lab edu reveal" style="background:linear-gradient(180deg,#ffffff,#E6F0FA)">
+        <span class="tag">What students learn</span>
+        <ul style="margin-top:6px">
+          <li><b>Architecture</b> — qubits, gates, control, decoherence</li>
+          <li><b>Algorithms</b> — Grover, Shor, from first principles</li>
+          <li><b>Circuits</b> — superposition, entanglement, measurement</li>
+          <li><b>Applications</b> — discovery, optimization, secure comms</li>
+          <li><b>The future</b> — what's real, what's hype, what to learn now</li>
+        </ul>
+      </div>
+      <div class="lab edu reveal" style="background:linear-gradient(180deg,#ffffff,#E6F0FA)">
+        <span class="tag">How we build it</span>
+        <ul style="margin-top:6px">
+          <li><b>Open simulators</b> — Qiskit, PennyLane, QuTiP, any laptop</li>
+          <li><b>Bengali-first</b> — language is never the barrier</li>
+          <li><b>Project-based</b> — every learner builds something real</li>
+          <li><b>Government partnership</b> — pursuing public education funding</li>
+          <li><b>Global collaboration</b> — universities in quantum-leading nations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quote reveal" style="margin-top:24px">
+      <p class="qt">"You don't need a million-dollar lab to understand the future. You need a curious mind, a laptop, and a path. QuantaLearn is that path."</p>
+      <p class="by">— ManoBiQ · honest scope: we teach the science and build open tools, working step by step toward an affordable teaching demonstrator. We do not claim a fault-tolerant commercial quantum computer.</p>
+      <span class="ghost" aria-hidden="true">Q</span>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Latest</span>
+      <h2>News &amp; publications</h2>
+    </div>
+    <div class="news-card reveal">
+      <span class="badge">Published · 2026</span>
+      <div>
+        <h3>Quantum-Computing-Resistant Secure Communication over Modified Nakagami-q Fading Wireless Channels</h3>
+        <p>A wireless security architecture evaluated against a quantum adversary, analysing secrecy performance over modified Nakagami-q fading channels.</p>
+        <p class="meta">Islam, Sugiura, Shimamura · IEEJ Transactions on Electrical and Electronic Engineering · DOI: 10.1002/tee.70308 · <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/tee.70308" style="color:var(--q-deep);font-weight:600">Read →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Get in touch</span>
+      <h2>Build something with us.</h2>
+      <p>Project inquiries, research collaboration, grant partnerships, or a student workshop — we read every message. Reach the founder, Dr. Md. Sohidul Islam, directly at <a href="mailto:ceo@manobiq.com" style="color:var(--q);font-weight:600">ceo@manobiq.com</a>.</p>
+    </div>
+
+    <!-- NETLIFY FORM: works automatically when hosted on Netlify.
+         For Formspree instead, set action="https://formspree.io/f/YOUR_ID" and remove data-netlify. -->
+    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="reveal">
+      <input type="hidden" name="form-name" value="contact">
+      <p style="display:none"><label>Don't fill: <input name="bot-field"></label></p>
+      <div class="form-grid">
+        <div class="field"><label for="name">Your name</label><input id="name" name="name" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required></div>
+        <div class="field"><label for="org">Organization</label><input id="org" name="organization"></div>
+        <div class="field">
+          <label for="area">Area of interest</label>
+          <select id="area" name="area">
+            <option>General — ManoBiQ</option>
+            <option>BioDev Lab — Dengue monitor</option>
+            <option>QuantaMax — Inverse design</option>
+            <option>QuantaLearn — Education / workshops</option>
+            <option>Grant / collaboration partnership</option>
+          </select>
+        </div>
+        <div class="field full"><label for="subject">Subject</label><input id="subject" name="subject"></div>
+        <div class="field full"><label for="msg">Message</label><textarea id="msg" name="message" required></textarea></div>
+      </div>
+      <div style="margin-top:22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <button class="submit" type="submit">Send inquiry →</button>
+        <span class="form-note">Routed to ceo@manobiq.com · mdsohidul@gmail.com</span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><svg class="qmark"><use href="#mbq-logo"/></svg>ManoBiQ</div>
+        <p>A computational-design and biomedical-device initiative — combining clinical diagnostics with physics-informed inverse design, and bringing quantum literacy to South Asia. Open to research grants and international collaboration.</p>
+      </div>
+      <div>
+        <h5 style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E7E92;margin-bottom:16px">Navigate</h5>
+        <ul class="foot-links">
+          <li><a href="#labs">Labs</a></li>
+          <li><a href="#engine">The Engine</a></li>
+          <li><a href="#learn">QuantaLearn</a></li>
+          <li><a href="#news">News</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E7E92;margin-bottom:16px">Contact</h5>
+        <ul class="foot-links">
+          <li><a href="mailto:ceo@manobiq.com">ceo@manobiq.com</a></li>
+          <li><a href="mailto:mdsohidul@gmail.com">mdsohidul@gmail.com</a></li>
+          <li><a href="mailto:hr@manobiq.com">hr@manobiq.com</a></li>
+          <li><a href="mailto:info@manobiq.com">info@manobiq.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E7E92;margin-bottom:16px">Office</h5>
+        <p style="font-size:14px;line-height:1.7;margin-bottom:14px">Dr. Md. Sohidul Islam<br><span style="color:#7C8EA2">Founder &amp; CEO</span><br>Akota Super Market (2nd floor),<br>DUET, Gazipur City, Bangladesh</p>
+        <a href="https://msohidul.github.io/cv/" style="font-size:13.5px;color:var(--q);font-weight:600">CEO portfolio →</a>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2026 ManoBiQ. All rights reserved.</span>
+      <span class="mono">Innovation with Intelligence</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // nav scroll state
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));
+  // burger
+  const burger=document.getElementById('burger'),links=document.getElementById('navLinks');
+  burger.addEventListener('click',()=>links.classList.toggle('open'));
+  links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+  // reveal on scroll
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  // build PCF hole lattice (triangular) in hero bg
+  (function(){
+    const svg=document.querySelector('.holes g');if(!svg)return;
+    const R=9,dx=34,dy=29;let html='';
+    for(let row=0;row<7;row++){for(let col=0;col<8;col++){
+      const x=col*dx+(row%2?dx/2:0)+10,y=row*dy+10;
+      html+=`<circle cx="${x}" cy="${y}" r="${R}"/>`;
+    }}
+    svg.innerHTML=html;
+  })();
+</script>
+</body>
+</html>
